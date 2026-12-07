@@ -82,6 +82,9 @@ class QueryBuilder:
     def build(self):
         return self._match_type()
 
+    def one_of(self, *args):
+        return QueryBuilder(lambda: And(self._match_type(), Or(*map(lambda x: x.build(),args))))
+
     def plays_in(self, team):
         return QueryBuilder(lambda: And(self._match_type(), PlaysIn(team)))
 
