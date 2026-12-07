@@ -1,4 +1,11 @@
-class And:
+from abc import ABC, abstractmethod
+from collections.abc import Callable
+
+
+class Matcher(ABC):
+    pass
+
+class And(Matcher):
     def __init__(self, *matchers):
         self._matchers = matchers
 
@@ -10,7 +17,7 @@ class And:
         return True
 
 
-class Or:
+class Or(Matcher):
     def __init__(self, *matchers):
         self._matchers = matchers
 
@@ -22,7 +29,7 @@ class Or:
         return False
 
 
-class PlaysIn:
+class PlaysIn(Matcher):
     def __init__(self, team):
         self._team = team
 
@@ -30,7 +37,7 @@ class PlaysIn:
         return player.team == self._team
 
 
-class HasAtLeast:
+class HasAtLeast(Matcher):
     def __init__(self, value, attr):
         self._value = value
         self._attr = attr
@@ -41,7 +48,7 @@ class HasAtLeast:
         return player_value >= self._value
 
 
-class HasFewerThan:
+class HasFewerThan(Matcher):
     def __init__(self, value, attr):
         self._value = value
         self._attr = attr
@@ -52,7 +59,7 @@ class HasFewerThan:
         return player_value < self._value
 
 
-class All:
+class All(Matcher):
     def __init__(self):
         pass
 
@@ -60,10 +67,27 @@ class All:
         return True
 
 
-class Not:
+class Not(Matcher):
     def __init__(self, matcher):
         self._matcher = matcher
 
     def test(self, player):
         return not self._matcher.test(player)
 
+
+class QueryBuilder:
+    def __init__(self, match_type: Callable[[], Matcher] = All):
+        self._match_type = match_type
+
+    def build(self):
+        return self._match_type()
+
+    def plays_in(self, team):
+        return QueryBuilder(lambda: And(self._match_type(), PlaysIn(team)))
+
+    def has_at_least(self, value, attr):
+        return QueryBuilder(lambda: And(self._match_type(), HasAtLeast(value, attr)))
+
+    def has_fewer_than(self, value, attr):
+        return QueryBuilder(lambda: And(self._match_type(), HasFewerThan(value, attr)))
+    
