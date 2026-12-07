@@ -1,18 +1,68 @@
+from abc import ABC, abstractmethod
+from collections.abc import Callable
 from enum import Enum
 from tkinter import ttk, constants, StringVar
 
+from sovelluslogiikka import Sovelluslogiikka
 
-class Komento(Enum):
+class KomentoKoodi(Enum):
     SUMMA = 1
     EROTUS = 2
     NOLLAUS = 3
     KUMOA = 4
 
+class Komento(ABC):
+    def __init__(self, logiikka: Sovelluslogiikka, lue_syote: Callable[[], str]) -> None:
+        self.logiikka = logiikka
+        self.lue_syote = lue_syote
+        self.edellinen: int | None = None
+
+    def suorita(self) -> None:
+        try:
+            arvo = int(self.lue_syote())
+        except Exception:
+            arvo = 0
+
+        self.edellinen = self.logiikka.arvo()
+        self.laske(arvo)
+
+    def kumoa(self) -> None:
+        if self.edellinen:
+            self.logiikka.aseta_arvo(self.edellinen)
+            self.edellinen = None
+
+    @abstractmethod
+    def laske(self, arvo: int) -> None:
+        pass
+
+class Summa(Komento):
+    def laske(self, arvo: int) -> None:
+        self.logiikka.plus(arvo)
+
+class Erotus(Komento):
+    def laske(self, arvo: int) -> None:
+        self.logiikka.miinus(arvo)
+
+class Nollaus(Komento):
+    def laske(self, arvo: int) -> None:
+        self.logiikka.nollaa()
+        
 
 class Kayttoliittyma:
     def __init__(self, sovelluslogiikka, root):
         self._sovelluslogiikka = sovelluslogiikka
         self._root = root
+
+        self._komennot = {
+            KomentoKoodi.SUMMA: Summa(sovelluslogiikka, self._lue_syote),
+            KomentoKoodi.EROTUS: Erotus(sovelluslogiikka, self._lue_syote),
+            KomentoKoodi.NOLLAUS: Nollaus(sovelluslogiikka, self._lue_syote),
+        }
+
+        self._edellinen_komento: Komento | None = None
+
+    def _lue_syote(self):
+        return self._syote_kentta.get()
 
     def kaynnista(self):
         self._arvo_var = StringVar()
@@ -24,27 +74,27 @@ class Kayttoliittyma:
         summa_painike = ttk.Button(
             master=self._root,
             text="Summa",
-            command=lambda: self._suorita_komento(Komento.SUMMA)
+            command=lambda: self._suorita_komento(KomentoKoodi.SUMMA)
         )
 
         erotus_painike = ttk.Button(
             master=self._root,
             text="Erotus",
-            command=lambda: self._suorita_komento(Komento.EROTUS)
+            command=lambda: self._suorita_komento(KomentoKoodi.EROTUS)
         )
 
         self._nollaus_painike = ttk.Button(
             master=self._root,
             text="Nollaus",
             state=constants.DISABLED,
-            command=lambda: self._suorita_komento(Komento.NOLLAUS)
+            command=lambda: self._suorita_komento(KomentoKoodi.NOLLAUS)
         )
 
         self._kumoa_painike = ttk.Button(
             master=self._root,
             text="Kumoa",
             state=constants.DISABLED,
-            command=lambda: self._suorita_komento(Komento.KUMOA)
+            command=lambda: self._suorita_komento(KomentoKoodi.KUMOA)
         )
 
         tulos_teksti.grid(columnspan=4)
@@ -55,22 +105,15 @@ class Kayttoliittyma:
         self._kumoa_painike.grid(row=2, column=3)
 
     def _suorita_komento(self, komento):
-        arvo = 0
-
-        try:
-            arvo = int(self._syote_kentta.get())
-        except Exception:
-            pass
-
-        if komento == Komento.SUMMA:
-            self._sovelluslogiikka.plus(arvo)
-        elif komento == Komento.EROTUS:
-            self._sovelluslogiikka.miinus(arvo)
-        elif komento == Komento.NOLLAUS:
-            self._sovelluslogiikka.nollaa()
-        elif komento == Komento.KUMOA:
-            pass
-
+        if komento == KomentoKoodi.KUMOA:
+            if self._edellinen_komento:
+                self._edellinen_komento.kumoa()
+                self._edellinen_komento = None
+        else:
+            print(komento)
+            komento_olio = self._komennot[komento]
+            komento_olio.suorita()
+            self._edellinen_komento = komento_olio
         self._kumoa_painike["state"] = constants.NORMAL
 
         if self._sovelluslogiikka.arvo() == 0:
