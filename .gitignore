@@ -9,3 +9,4 @@ report.html
 browser/
 playwright-log.txt
 .vscode
+opencode.json
