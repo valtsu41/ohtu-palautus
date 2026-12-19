@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111512">
+  <title>Kivi · Paperi · Sakset</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Kivi paperi sakset - etusivu">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span>PIENI SUURI PELI</span>
+      </a>
+      <div class="top-note"><span class="live-dot"></span> YKSI KIERROS KERRALLAAN</div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow"><span>01</span> KAIKKI RATKEAA YHDELLÄ VALINNALLA</p>
+        <h1>Kivi. Paperi.<br><span>Sakset.</span></h1>
+        <p class="intro-copy">Vanha kunnon klassikko. Valitse siirtosi ja katso, kumman taktiikka kestää.</p>
+      </section>
+
+      <section class="game-layout" aria-label="Peli">
+        <div class="game-card">
+          <div class="card-topline">
+            <div>
+              <p class="section-label">PELAA</p>
+              <h2 id="opponent-title">Valitse vastustaja</h2>
+            </div>
+            <button class="reset-button" id="new-game" type="button" title="Aloita uusi peli" aria-label="Aloita uusi peli">↻</button>
+          </div>
+
+          <div class="mode-picker" role="group" aria-label="Valitse pelimuoto">
+            <button class="mode-option active" data-mode="ai" type="button">
+              <span class="mode-icon">✳</span><span><strong>Perus-AI</strong><small>Ennustettava vastus</small></span>
+            </button>
+            <button class="mode-option" data-mode="advanced" type="button">
+              <span class="mode-icon brain">◉</span><span><strong>Oppiva AI</strong><small>Muistaa siirtosi</small></span>
+            </button>
+            <button class="mode-option" data-mode="human" type="button">
+              <span class="mode-icon people">↗</span><span><strong>Kaksinpeli</strong><small>Kaksi pelaajaa</small></span>
+            </button>
+          </div>
+
+          <div class="versus-row">
+            <div class="player-tag"><span class="avatar you">S</span><span><small>PELAAJA 1</small><strong>Sinä</strong></span></div>
+            <span class="versus">VS</span>
+            <div class="player-tag opponent"><span><small id="opponent-label">VASTUSTAJA</small><strong id="opponent-name">Perus-AI</strong></span><span class="avatar bot">✳</span></div>
+          </div>
+
+          <p class="choose-prompt" id="choose-prompt">Valitse siirtosi</p>
+          <div class="move-picker" id="move-picker" role="group" aria-label="Valitse siirtosi">
+            <button class="move-button" data-move="k" type="button" aria-label="Kivi"><span class="move-emoji">✊</span><span>Kivi</span><kbd>K</kbd></button>
+            <button class="move-button" data-move="p" type="button" aria-label="Paperi"><span class="move-emoji">✋</span><span>Paperi</span><kbd>P</kbd></button>
+            <button class="move-button" data-move="s" type="button" aria-label="Sakset"><span class="move-emoji">✌️</span><span>Sakset</span><kbd>S</kbd></button>
+          </div>
+
+          <div class="round-result" id="round-result" aria-live="polite">
+            <span class="result-line"></span><span id="result-text">Peli alkaa, kun teet ensimmäisen siirtosi.</span><span class="result-line"></span>
+          </div>
+
+          <div class="round-reveal hidden" id="round-reveal" aria-live="polite">
+            <div class="reveal-player"><span class="reveal-hand" id="player-hand">✊</span><small>SINÄ</small><strong id="player-move">Kivi</strong></div>
+            <span class="reveal-vs">VS</span>
+            <div class="reveal-player"><span class="reveal-hand" id="opponent-hand">✊</span><small id="reveal-opponent-label">AI</small><strong id="opponent-move">Kivi</strong></div>
+          </div>
+        </div>
+
+        <aside class="score-card">
+          <div class="score-heading"><span class="section-label">TILANNE</span><span class="live-badge"><span class="live-dot"></span> LIVENÄ</span></div>
+          <div class="score-main">
+            <div class="score-player"><span class="score-number" id="player-score">0</span><span>Sinä</span></div>
+            <span class="score-divider">:</span>
+            <div class="score-player"><span class="score-number" id="opponent-score">0</span><span id="score-opponent-label">AI</span></div>
+          </div>
+          <div class="draw-count"><span>Tasapelit</span><strong id="draw-score">0</strong></div>
+          <div class="history-heading"><span class="section-label">VIIMEISET KIERROKSET</span><span id="round-count">0 KIERROSTA</span></div>
+          <div class="history-list" id="history-list"><div class="empty-history">Kierrosten historia ilmestyy tähän.</div></div>
+          <p class="rule-note"><span>i</span> Kivi voittaa sakset · paperi voittaa kiven · sakset voittaa paperin</p>
+        </aside>
+      </section>
+      <footer><span>NOPEA PÄÄTÖS. PAREMPI TARINA.</span><span>TEHTY PELIN ILON VUOKSI <b>✳</b></span></footer>
+    </main>
+  </div>
+</body>
+</html>
