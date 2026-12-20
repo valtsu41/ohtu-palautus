@@ -89,13 +89,7 @@ class Pelipalvelin(BaseHTTPRequestHandler):
                 tekoaly.aseta_siirto(eka)
 
         tuomari = peli["tuomari"]
-        tuomari.kirjaa_siirto(eka, vastustajan_siirto)
-        if eka == vastustajan_siirto:
-            tulos = "draw"
-        elif (eka, vastustajan_siirto) in (("k", "s"), ("s", "p"), ("p", "k")):
-            tulos = "win"
-        else:
-            tulos = "loss"
+        tulos = tuomari.kirjaa_siirto(eka, vastustajan_siirto)
         kierros = {
             "player": eka,
             "opponent": vastustajan_siirto,
