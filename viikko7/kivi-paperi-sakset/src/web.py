@@ -14,15 +14,17 @@ STATIC_DIR = Path(__file__).parent / "static"
 PELIT: dict[str, dict] = {}
 SIIRROT = {"k", "p", "s"}
 NIMET = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
-VOITTORAJA = 5
+VOITTORAJA = 3
+VOITTOJOHTO = 2
 
 
 def pelin_tila(peli: dict) -> dict:
     tuomari = peli["tuomari"]
     voittaja = None
-    if tuomari.ekan_pisteet >= VOITTORAJA:
+    piste_erotus = tuomari.ekan_pisteet - tuomari.tokan_pisteet
+    if tuomari.ekan_pisteet >= VOITTORAJA and piste_erotus >= VOITTOJOHTO:
         voittaja = "player"
-    elif tuomari.tokan_pisteet >= VOITTORAJA:
+    elif tuomari.tokan_pisteet >= VOITTORAJA and -piste_erotus >= VOITTOJOHTO:
         voittaja = "opponent"
     return {
         "finished": voittaja is not None,

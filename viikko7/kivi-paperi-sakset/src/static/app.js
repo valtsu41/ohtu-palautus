@@ -87,7 +87,7 @@ function naytaTulos(tulos) {
   peliPaattynyt = tulos.finished;
   pelaajanYksiSiirto = null;
   document.querySelector("#result-text").textContent = tulos.finished
-    ? tulos.winner === "player" ? "Sinä voitit pelin — viisi voittoa!" : `${vastustajaNimet[pelimuoto]} voitti pelin — viisi voittoa!`
+    ? tulos.winner === "player" ? "Sinä voitit pelin!" : `${vastustajaNimet[pelimuoto]} voitti pelin!`
     : tulosTekstit[round.result];
   document.querySelectorAll(".move-button").forEach((painike) => { painike.disabled = peliPaattynyt; });
   document.querySelector("#player-hand").textContent = emojit[round.player];
