@@ -45,6 +45,12 @@ h2 { font:500 21px "Space Grotesk",sans-serif; letter-spacing:-.03em; margin:6px
 .avatar { width:33px; height:33px; display:grid; place-items:center; border-radius:10px; font:600 13px "Space Grotesk",sans-serif; }.avatar.you{background:#d3f36b1c;color:var(--lime)}.avatar.bot{background:#f09a651a;color:var(--orange);font-size:18px}
 .versus,.reveal-vs { color:#646c62; font:10px "DM Mono",monospace; letter-spacing:.12em; }
 .choose-prompt { margin:17px 0 11px; color:#c1c7bb; text-align:center; font-size:12px; }
+.turn-handoff { max-width:320px; display:flex; align-items:center; gap:11px; margin:0 auto 12px; padding:10px 13px; border:1px solid #d3f36b45; border-radius:10px; background:#d3f36b0b; }
+.turn-handoff.hidden { display:none; }
+.handoff-icon { width:30px; height:30px; flex:none; display:grid; place-items:center; border-radius:8px; background:#d3f36b19; color:var(--lime); font-size:18px; }
+.turn-handoff strong,.turn-handoff small { display:block; }
+.turn-handoff strong { color:var(--lime); font:500 11px "Space Grotesk",sans-serif; }
+.turn-handoff small { margin-top:3px; color:#aab2a5; font-size:10px; }
 .move-picker { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
 .move-button { position:relative; min-height:93px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:6px; border:1px solid #343c34; border-radius:11px; background:#ffffff04; cursor:pointer; transition:transform .18s,border-color .18s,background .18s; }
 .move-button:hover,.move-button:focus-visible { outline:none; transform:translateY(-3px); border-color:var(--lime); background:#d3f36b0d; }.move-button:active{transform:translateY(0) scale(.98)}

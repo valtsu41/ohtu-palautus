@@ -8,6 +8,7 @@ let pelinId = null;
 let pelimuoto = "ai";
 let kierroksia = 0;
 let peliPaattynyt = false;
+let pelaajanYksiSiirto = null;
 
 async function pyynto(polku, data) {
   const vastaus = await fetch(polku, {
@@ -27,6 +28,7 @@ async function uusiPeli(mode = pelimuoto) {
     pelinId = peli.id;
     kierroksia = 0;
     peliPaattynyt = false;
+    pelaajanYksiSiirto = null;
     document.querySelectorAll(".move-button").forEach((painike) => { painike.disabled = false; });
     document.querySelectorAll(".mode-option").forEach((painike) => {
       painike.classList.toggle("active", painike.dataset.mode === mode);
@@ -38,6 +40,7 @@ async function uusiPeli(mode = pelimuoto) {
     document.querySelector("#score-opponent-label").textContent = nimi;
     document.querySelector("#reveal-opponent-label").textContent = mode === "human" ? "PELAAJA 2" : "AI";
     document.querySelector("#choose-prompt").textContent = mode === "human" ? "Pelaaja 1, valitse siirtosi" : "Valitse siirtosi";
+    document.querySelector("#turn-handoff").classList.add("hidden");
     document.querySelector("#player-score").textContent = "0";
     document.querySelector("#opponent-score").textContent = "0";
     document.querySelector("#draw-score").textContent = "0";
@@ -53,14 +56,13 @@ async function uusiPeli(mode = pelimuoto) {
 async function pelaa(siirto) {
   if (!pelinId || peliPaattynyt) return;
   if (pelimuoto === "human") {
-    const toinen = window.prompt("Pelaaja 2, valitse kivi (k), paperi (p) tai sakset (s):");
-    if (toinen === null) return;
-    const vastustajanSiirto = toinen.trim().toLowerCase()[0];
-    if (!["k", "p", "s"].includes(vastustajanSiirto)) {
-      naytaVirhe("Pelaaja 2: valitse k, p tai s.");
+    if (pelaajanYksiSiirto === null) {
+      pelaajanYksiSiirto = siirto;
+      document.querySelector("#choose-prompt").textContent = "Pelaaja 2, valitse siirtosi";
+      document.querySelector("#turn-handoff").classList.remove("hidden");
       return;
     }
-    await lahetaSiirto(siirto, vastustajanSiirto);
+    await lahetaSiirto(pelaajanYksiSiirto, siirto);
   } else {
     await lahetaSiirto(siirto);
   }
@@ -83,6 +85,7 @@ function naytaTulos(tulos) {
   document.querySelector("#draw-score").textContent = score.draws;
   document.querySelector("#round-count").textContent = `${kierroksia} ${kierroksia === 1 ? "KIERROS" : "KIERROSTA"}`;
   peliPaattynyt = tulos.finished;
+  pelaajanYksiSiirto = null;
   document.querySelector("#result-text").textContent = tulos.finished
     ? tulos.winner === "player" ? "Sinä voitit pelin — viisi voittoa!" : `${vastustajaNimet[pelimuoto]} voitti pelin — viisi voittoa!`
     : tulosTekstit[round.result];
@@ -92,6 +95,8 @@ function naytaTulos(tulos) {
   document.querySelector("#player-move").textContent = nimet[round.player];
   document.querySelector("#opponent-move").textContent = nimet[round.opponent];
   document.querySelector("#round-reveal").classList.remove("hidden");
+  document.querySelector("#turn-handoff").classList.add("hidden");
+  document.querySelector("#choose-prompt").textContent = pelimuoto === "human" ? "Pelaaja 1, valitse seuraava siirto" : "Valitse siirtosi";
   const historia = document.querySelector("#history-list");
   const tyhja = historia.querySelector(".empty-history");
   if (tyhja) tyhja.remove();

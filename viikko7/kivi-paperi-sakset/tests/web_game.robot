@@ -12,6 +12,13 @@ Homepage Serves The Game Interface
     Should Contain    ${page}[body]    Oppiva AI
     Should Contain    ${page}[body]    Kaksinpeli
 
+Pass And Play Uses The In-Page Move Picker
+    ${page}=    Get Page
+    Should Contain    ${page}[body]    id="turn-handoff"
+    ${script}=    Get Page    /app.js
+    Should Contain    ${script}[body]    Pelaaja 2, valitse siirtosi
+    Should Not Contain    ${script}[body]    window.prompt
+
 New Game Supports Every Mode
     FOR    ${mode}    IN    human    ai    advanced
         ${game}=    Create Game    ${mode}
