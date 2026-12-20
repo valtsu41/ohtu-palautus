@@ -14,11 +14,19 @@ STATIC_DIR = Path(__file__).parent / "static"
 PELIT: dict[str, dict] = {}
 SIIRROT = {"k", "p", "s"}
 NIMET = {"k": "Kivi", "p": "Paperi", "s": "Sakset"}
+VOITTORAJA = 5
 
 
 def pelin_tila(peli: dict) -> dict:
     tuomari = peli["tuomari"]
+    voittaja = None
+    if tuomari.ekan_pisteet >= VOITTORAJA:
+        voittaja = "player"
+    elif tuomari.tokan_pisteet >= VOITTORAJA:
+        voittaja = "opponent"
     return {
+        "finished": voittaja is not None,
+        "winner": voittaja,
         "score": {
             "player": tuomari.ekan_pisteet,
             "opponent": tuomari.tokan_pisteet,
@@ -65,6 +73,8 @@ class Pelipalvelin(BaseHTTPRequestHandler):
         toka = data.get("opponentMove")
         if peli is None:
             return self._json(404, {"error": "Peliä ei löytynyt. Aloita uusi peli."})
+        if pelin_tila(peli)["finished"]:
+            return self._json(409, {"error": "Peli on päättynyt. Aloita uusi peli."})
         if eka not in SIIRROT or (peli["mode"] == "human" and toka not in SIIRROT):
             return self._json(400, {"error": "Valitse kivi, paperi tai sakset."})
 
@@ -91,7 +101,8 @@ class Pelipalvelin(BaseHTTPRequestHandler):
         }
         peli["rounds"].insert(0, kierros)
         peli["rounds"] = peli["rounds"][:8]
-        self._json(200, {**pelin_tila(peli), "round": kierros})
+        tila = pelin_tila(peli)
+        self._json(200, {**tila, "round": kierros})
 
     def _static(self, filename: str, content_type: str):
         try:

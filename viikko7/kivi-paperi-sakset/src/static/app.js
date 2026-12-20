@@ -7,6 +7,7 @@ const vastustajaNimet = { ai: "Perus-AI", advanced: "Oppiva AI", human: "Pelaaja
 let pelinId = null;
 let pelimuoto = "ai";
 let kierroksia = 0;
+let peliPaattynyt = false;
 
 async function pyynto(polku, data) {
   const vastaus = await fetch(polku, {
@@ -25,6 +26,8 @@ async function uusiPeli(mode = pelimuoto) {
     const peli = await pyynto("/api/new", { mode });
     pelinId = peli.id;
     kierroksia = 0;
+    peliPaattynyt = false;
+    document.querySelectorAll(".move-button").forEach((painike) => { painike.disabled = false; });
     document.querySelectorAll(".mode-option").forEach((painike) => {
       painike.classList.toggle("active", painike.dataset.mode === mode);
     });
@@ -48,7 +51,7 @@ async function uusiPeli(mode = pelimuoto) {
 }
 
 async function pelaa(siirto) {
-  if (!pelinId) return;
+  if (!pelinId || peliPaattynyt) return;
   if (pelimuoto === "human") {
     const toinen = window.prompt("Pelaaja 2, valitse kivi (k), paperi (p) tai sakset (s):");
     if (toinen === null) return;
@@ -79,7 +82,11 @@ function naytaTulos(tulos) {
   document.querySelector("#opponent-score").textContent = score.opponent;
   document.querySelector("#draw-score").textContent = score.draws;
   document.querySelector("#round-count").textContent = `${kierroksia} ${kierroksia === 1 ? "KIERROS" : "KIERROSTA"}`;
-  document.querySelector("#result-text").textContent = tulosTekstit[round.result];
+  peliPaattynyt = tulos.finished;
+  document.querySelector("#result-text").textContent = tulos.finished
+    ? tulos.winner === "player" ? "Sinä voitit pelin — viisi voittoa!" : `${vastustajaNimet[pelimuoto]} voitti pelin — viisi voittoa!`
+    : tulosTekstit[round.result];
+  document.querySelectorAll(".move-button").forEach((painike) => { painike.disabled = peliPaattynyt; });
   document.querySelector("#player-hand").textContent = emojit[round.player];
   document.querySelector("#opponent-hand").textContent = emojit[round.opponent];
   document.querySelector("#player-move").textContent = nimet[round.player];

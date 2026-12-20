@@ -23,6 +23,8 @@ New Game Supports Every Mode
 
 Human Game Tracks Wins Draws And Losses
     ${game}=    Create Game    human
+    Should Be Equal    ${game}[finished]    ${False}
+    Should Be Equal    ${game}[winner]    ${None}
     ${win}=    Play Round    ${game}[id]    k    s
     Should Be Equal As Integers    ${win}[status]    200
     Should Be Equal    ${win}[body][round][result]    win
@@ -52,3 +54,31 @@ Invalid Moves Are Rejected
     ${result}=    Play Round    ${game}[id]    x    k
     Should Be Equal As Integers    ${result}[status]    400
     Should Contain    ${result}[body][error]    Valitse kivi
+
+Game Ends After Five Player Wins
+    ${game}=    Create Game    human
+    FOR    ${round}    IN RANGE    5
+        ${result}=    Play Round    ${game}[id]    k    s
+    END
+    Should Be Equal As Integers    ${result}[body][score][player]    5
+    Should Be Equal    ${result}[body][finished]    ${True}
+    Should Be Equal    ${result}[body][winner]    player
+    ${after_game}=    Play Round    ${game}[id]    k    s
+    Should Be Equal As Integers    ${after_game}[status]    409
+
+Game Ends After Five Opponent Wins
+    ${game}=    Create Game    human
+    FOR    ${round}    IN RANGE    5
+        ${result}=    Play Round    ${game}[id]    s    k
+    END
+    Should Be Equal As Integers    ${result}[body][score][opponent]    5
+    Should Be Equal    ${result}[body][finished]    ${True}
+    Should Be Equal    ${result}[body][winner]    opponent
+
+Draws Do Not Count Toward Five Wins
+    ${game}=    Create Game    human
+    FOR    ${round}    IN RANGE    6
+        ${result}=    Play Round    ${game}[id]    k    k
+    END
+    Should Be Equal As Integers    ${result}[body][score][draws]    6
+    Should Be Equal    ${result}[body][finished]    ${False}
