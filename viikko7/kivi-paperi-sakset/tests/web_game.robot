@@ -62,27 +62,56 @@ Invalid Moves Are Rejected
     Should Be Equal As Integers    ${result}[status]    400
     Should Contain    ${result}[body][error]    Valitse kivi
 
-Game Ends After Five Player Wins
+Game Ends When Player Has Three Wins And A Two-Point Lead
     ${game}=    Create Game    human
-    FOR    ${round}    IN RANGE    5
+    FOR    ${round}    IN RANGE    2
         ${result}=    Play Round    ${game}[id]    k    s
     END
-    Should Be Equal As Integers    ${result}[body][score][player]    5
+    ${result}=    Play Round    ${game}[id]    s    k
+    Should Be Equal As Integers    ${result}[body][score][player]    2
+    Should Be Equal As Integers    ${result}[body][score][opponent]    1
+    Should Be Equal    ${result}[body][finished]    ${False}
+    ${result}=    Play Round    ${game}[id]    k    s
+    Should Be Equal As Integers    ${result}[body][score][player]    3
+    Should Be Equal As Integers    ${result}[body][score][opponent]    1
     Should Be Equal    ${result}[body][finished]    ${True}
     Should Be Equal    ${result}[body][winner]    player
     ${after_game}=    Play Round    ${game}[id]    k    s
     Should Be Equal As Integers    ${after_game}[status]    409
 
-Game Ends After Five Opponent Wins
+Game Ends When Opponent Has Three Wins And A Two-Point Lead
     ${game}=    Create Game    human
-    FOR    ${round}    IN RANGE    5
+    FOR    ${round}    IN RANGE    2
         ${result}=    Play Round    ${game}[id]    s    k
     END
-    Should Be Equal As Integers    ${result}[body][score][opponent]    5
+    ${result}=    Play Round    ${game}[id]    k    s
+    Should Be Equal As Integers    ${result}[body][score][player]    1
+    Should Be Equal As Integers    ${result}[body][score][opponent]    2
+    Should Be Equal    ${result}[body][finished]    ${False}
+    ${result}=    Play Round    ${game}[id]    s    k
+    Should Be Equal As Integers    ${result}[body][score][opponent]    3
+    Should Be Equal As Integers    ${result}[body][score][player]    1
     Should Be Equal    ${result}[body][finished]    ${True}
     Should Be Equal    ${result}[body][winner]    opponent
 
-Draws Do Not Count Toward Five Wins
+Game Continues At Three Wins Without A Two-Point Lead
+    ${game}=    Create Game    human
+    FOR    ${round}    IN RANGE    2
+        ${result}=    Play Round    ${game}[id]    k    s
+    END
+    FOR    ${round}    IN RANGE    2
+        ${result}=    Play Round    ${game}[id]    s    k
+    END
+    ${result}=    Play Round    ${game}[id]    k    s
+    Should Be Equal As Integers    ${result}[body][score][player]    3
+    Should Be Equal As Integers    ${result}[body][score][opponent]    2
+    Should Be Equal    ${result}[body][finished]    ${False}
+    ${result}=    Play Round    ${game}[id]    k    s
+    Should Be Equal As Integers    ${result}[body][score][player]    4
+    Should Be Equal As Integers    ${result}[body][score][opponent]    2
+    Should Be Equal    ${result}[body][finished]    ${True}
+
+Draws Do Not Count Toward The Win Threshold
     ${game}=    Create Game    human
     FOR    ${round}    IN RANGE    6
         ${result}=    Play Round    ${game}[id]    k    k
